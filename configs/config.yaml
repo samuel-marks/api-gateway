@@ -1,0 +1,65 @@
+server:
+  port: 8080
+  read_timeout: 10s
+  write_timeout: 30s
+  idle_timeout: 120s
+  shutdown_timeout: 15s
+
+redis:
+  addr: "redis:6379"
+  password: ""
+  db: 0
+  pool_size: 50
+  min_idle_conns: 10
+  dial_timeout: 5s
+  read_timeout: 3s
+  write_timeout: 3s
+
+postgres:
+  dsn: "postgres://gateway:gateway_pass@postgres:5432/gateway?sslmode=disable"
+  max_conns: 20
+  min_conns: 5
+  max_conn_lifetime: 1h
+  max_conn_idle_time: 30m
+
+kafka:
+  brokers:
+    - "kafka:9092"
+  requests_topic: "gateway.requests"
+  threats_topic:  "gateway.threats"
+  metrics_topic:  "gateway.metrics"
+  consumer_group_id: "anomaly-detector"
+  batch_size: 256
+  batch_timeout: 50ms
+  read_timeout:  30s
+  write_timeout: 10s
+
+auth:
+  jwt_secret: "CHANGE_ME_IN_PROD_USE_ENV_VAR"
+  jwt_issuer:   "api-gateway"
+  jwt_audience: "api-gateway-clients"
+  token_expiry: 24h
+  # OAuth2 introspection (optional; leave blank to use JWT-only mode)
+  oauth2_introspect_url:   ""
+  oauth2_client_id:        ""
+  oauth2_client_secret:    ""
+
+anomaly:
+  ewma_alpha: 0.3                     # smoothing factor for EWMA baseline
+  zscore_threshold: 3.0               # flag requests > 3 std deviations from mean
+  window_duration: 60s                # sliding window for per-IP counters
+  auth_failure_rate_threshold: 0.50   # 50% failure rate triggers credential-stuffing flag
+  ddos_growth_factor: 3.0             # 3× growth within window triggers DDoS flag
+  score_log: 30.0
+  score_throttle: 60.0
+  score_block: 85.0
+  block_ttl: 10m
+
+rate_limit:
+  default_rps: 100
+  default_burst: 200
+  algorithm: "token_bucket"           # token_bucket | leaky_bucket
+
+log:
+  level: "info"
+  format: "json"

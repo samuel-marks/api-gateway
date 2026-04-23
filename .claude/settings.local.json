@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l /c/Users/HP/OneDrive/Documents/Projects/Systems/api-gateway/internal/**/*.go /c/Users/HP/OneDrive/Documents/Projects/Systems/api-gateway/cmd/**/*.go)",
+      "Bash(xargs sed:*)"
+    ]
+  }
+}

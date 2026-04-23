@@ -1,0 +1,92 @@
+{
+  "title": "API Gateway",
+  "uid": "api-gateway",
+  "schemaVersion": 36,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Request Rate (RPS)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(rate(gateway_requests_total[1m]))", "legendFormat": "RPS" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Error Rate",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "expr": "sum(rate(gateway_requests_total{status_code=~\"5..\"}[1m])) / sum(rate(gateway_requests_total[1m])) * 100",
+        "legendFormat": "Error %"
+      }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Rate-Limited Requests",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(rate(gateway_rate_limited_requests_total[1m]))", "legendFormat": "Rejected/s" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Threats Detected",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(increase(gateway_threats_detected_total[1h]))", "legendFormat": "Threats/hr" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Request Rate by Tenant",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "sum(rate(gateway_requests_total[1m])) by (tenant_id)",
+        "legendFormat": "{{ tenant_id }}"
+      }]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Latency Percentiles (p50 / p99)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(gateway_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(gateway_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Anomaly Score Distribution (p95)",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "histogram_quantile(0.95, sum(rate(gateway_anomaly_score_bucket[5m])) by (le, tenant_id))",
+        "legendFormat": "{{ tenant_id }}"
+      }]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Upstream Latency by Backend",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "histogram_quantile(0.99, sum(rate(gateway_upstream_request_duration_seconds_bucket[5m])) by (le, backend))",
+        "legendFormat": "{{ backend }}"
+      }]
+    },
+    {
+      "id": 9, "type": "table", "title": "Threats by Type",
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "sum(increase(gateway_threats_detected_total[1h])) by (threat_type, action)",
+        "legendFormat": "{{ threat_type }} / {{ action }}",
+        "instant": true
+      }],
+      "options": { "sortBy": [{ "displayName": "Value", "desc": true }] }
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Blocked Requests",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "sum(rate(gateway_blocked_requests_total[1m])) by (reason)",
+        "legendFormat": "{{ reason }}"
+      }]
+    }
+  ]
+}
