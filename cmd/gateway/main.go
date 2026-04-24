@@ -21,6 +21,7 @@ import (
 	"github.com/samuel-marks/api-gateway/internal/ratelimit"
 	"github.com/samuel-marks/api-gateway/internal/storage"
 	"github.com/samuel-marks/api-gateway/pkg/models"
+	"github.com/samuel-marks/api-gateway/plugins/ml"
 )
 
 func main() {
@@ -89,14 +90,28 @@ func run() error {
 	}
 
 	// ── 8. Anomaly detector ───────────────────────────────────────────────────
-	detector := anomaly.NewDetector(cfg.Anomaly, redisClient, logger)
+	// Default: built-in statistical detector (EWMA + Z-score).
+	// When ml_plugin.enabled: true in config, the ML plugin takes over.
+	var analyzer anomaly.Analyzer = anomaly.NewDetector(cfg.Anomaly, redisClient, logger)
+
+	if cfg.MLPlugin.Enabled {
+		mlAnalyzer, mlErr := ml.NewMLAnalyzer(cfg.MLPlugin, cfg.Anomaly, redisClient, logger)
+		if mlErr != nil {
+			return fmt.Errorf("ml plugin: %w", mlErr)
+		}
+		analyzer = mlAnalyzer
+		logger.Info("ml anomaly plugin active",
+			zap.Bool("forest", cfg.MLPlugin.ForestEnabled),
+			zap.String("external_url", cfg.MLPlugin.ExternalURL),
+		)
+	}
 
 	// ── 9. Reverse proxy + route refresh ──────────────────────────────────────
 	proxy := gateway.NewReverseProxy(m, logger)
 	gateway.StartRouteRefresher(ctx, pgDB, proxy, 30*time.Second, logger)
 
 	// ── 10. Middleware chain ───────────────────────────────────────────────────
-	mw := gateway.NewMiddlewares(cfg, redisClient, pgDB, detector, producer, m, rl, logger)
+	mw := gateway.NewMiddlewares(cfg, redisClient, pgDB, analyzer, producer, m, rl, logger)
 
 	// ── 11. HTTP router ────────────────────────────────────────────────────────
 	router := gateway.NewRouter(cfg, mw, proxy, jwtValidator, m, pgDB, logger)
