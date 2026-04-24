@@ -58,7 +58,7 @@ type Middlewares struct {
 	cfg      *config.Config
 	redis    *storage.RedisClient
 	postgres *storage.PostgresDB
-	detector *anomaly.Detector
+	detector anomaly.Analyzer
 	producer *kafka.Producer
 	metrics  *metrics.Metrics
 	rl       RateLimiter
@@ -75,7 +75,7 @@ func NewMiddlewares(
 	cfg *config.Config,
 	redis *storage.RedisClient,
 	postgres *storage.PostgresDB,
-	detector *anomaly.Detector,
+	detector anomaly.Analyzer,
 	producer *kafka.Producer,
 	m *metrics.Metrics,
 	rl RateLimiter,

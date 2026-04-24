@@ -2,7 +2,11 @@
   "permissions": {
     "allow": [
       "Bash(wc -l /c/Users/HP/OneDrive/Documents/Projects/Systems/api-gateway/internal/**/*.go /c/Users/HP/OneDrive/Documents/Projects/Systems/api-gateway/cmd/**/*.go)",
-      "Bash(xargs sed:*)"
+      "Bash(xargs sed:*)",
+      "Bash(gh repo:*)",
+      "Bash(where gh:*)",
+      "Bash(powershell -Command \"Get-Command gh -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source\")",
+      "Bash(powershell -Command ':*)"
     ]
   }
 }

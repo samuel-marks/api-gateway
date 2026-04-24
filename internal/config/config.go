@@ -18,6 +18,7 @@ type Config struct {
 	Anomaly   AnomalyConfig   `yaml:"anomaly"`
 	RateLimit RateLimitConfig `yaml:"rate_limit"`
 	Log       LogConfig       `yaml:"log"`
+	MLPlugin  MLPluginConfig  `yaml:"ml_plugin"`
 }
 
 type ServerConfig struct {
@@ -106,6 +107,30 @@ type RateLimitConfig struct {
 type LogConfig struct {
 	Level  string `yaml:"level"` // debug, info, warn, error
 	Format string `yaml:"format"` // json, console
+}
+
+// MLPluginConfig controls the optional ML-based anomaly detection plugin.
+// Set enabled: true in config.yaml (or feature/ml-plugin branch) to activate.
+type MLPluginConfig struct {
+	// Enabled activates the ML plugin; when false the statistical detector is used.
+	Enabled bool `yaml:"enabled"`
+
+	// ForestEnabled turns on the in-process Isolation Forest scorer.
+	ForestEnabled bool `yaml:"forest_enabled"`
+	// ForestTrees is the number of isolation trees (default 100).
+	ForestTrees int `yaml:"forest_trees"`
+	// ForestSamples is the sub-sample size used to build each tree (default 256).
+	ForestSamples int `yaml:"forest_samples"`
+
+	// ExternalURL is the HTTP endpoint of an external ML scoring service.
+	// Leave empty to disable the HTTP client.
+	// Expected contract: POST JSON body → {"score": 0-100, "threat_type": "..."}
+	ExternalURL     string        `yaml:"external_url"`
+	ExternalTimeout time.Duration `yaml:"external_timeout"`
+
+	// Ensemble weights (must sum > 0; normalised internally).
+	EnsembleForestWeight   float64 `yaml:"ensemble_forest_weight"`
+	EnsembleExternalWeight float64 `yaml:"ensemble_external_weight"`
 }
 
 // Load reads the YAML config file and overrides fields with env vars.

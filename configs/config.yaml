@@ -63,3 +63,13 @@ rate_limit:
 log:
   level: "info"
   format: "json"
+
+ml_plugin:
+  enabled: false                  # set true to replace the statistical detector
+  forest_enabled: true
+  forest_trees: 100
+  forest_samples: 256
+  external_url: ""                # e.g. http://ml-service:8000/score
+  external_timeout: 200ms
+  ensemble_forest_weight: 0.5
+  ensemble_external_weight: 0.5
